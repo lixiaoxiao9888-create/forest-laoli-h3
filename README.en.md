@@ -10,9 +10,9 @@
 > 📐 **9:16 vertical** recommended; **16:9 landscape works too** — one aspect ratio per film, never `auto`
 
 ![Version](https://img.shields.io/badge/version-v3.3.1-6a5acd)
-![Rulebooks](https://img.shields.io/badge/rulebooks-20-00b4d8)
-![QC](https://img.shields.io/badge/QC-H1~H41-ff6b6b)
-![Tests](https://img.shields.io/badge/tests-29%2F29%20strict-2ec4b6)
+![Rulebooks](https://img.shields.io/badge/rulebooks-22-00b4d8)
+![QC](https://img.shields.io/badge/QC-H1~H42-ff6b6b)
+![Tests](https://img.shields.io/badge/tests-41%2F41%20strict-2ec4b6)
 ![Model](https://img.shields.io/badge/model-MiniMax%20H3-9d4edd)
 ![Aspect](https://img.shields.io/badge/aspect-9%3A16%20recommended%20%7C%2016%3A9%20supported-ff9f43)
 ![Platform](https://img.shields.io/badge/platform-any%20renderer-00b4d8)
@@ -69,15 +69,15 @@ It doesn't aim to "sound good" — it aims to **run**. H3 is extremely word-root
 - **Five-pass word-root cleaning**: negation roots, meta-description, camera jargon, emotion conclusions, hard sound roots — peeled layer by layer until only visible facts remain;
 - **H1–H42 machine QC**: `h3_lint.py` handles single segments, multi-segment compilations, delivery manifests, BOM tolerance, `9：16` / `16x9` normalization, cross-segment picture-slot consistency (H34), and slot overflow (H36);
 - **Delivery is de-shelled**: markdown shells stripped into `.txt` + picture-slot table + manifest JSON — renderer-agnostic, drop it into the official API, a local H3-Base, ComfyUI, or any client;
-- **29 strict test cases + doc self-check**: `run_tests.py` guards behavior, `check_docs.py` guards version drift, item counts, and dead cross-references.
+- **41 strict test cases + doc self-check**: `run_tests.py` guards behavior, `check_docs.py` guards version drift, item counts, and dead cross-references.
 
 ## 📂 Repository layout
 
 ```
 forest-laoli-h3/
 ├── SKILL.md                                     Master router: scope · six stages · six locks · iron rules · QC index
-├── CHANGELOG.md                                 Version history (v2.0 → v2.1.0)
-├── references/                                  20 execution-grade rulebooks (self-contained, zero external deps)
+├── CHANGELOG.md                                 Version history (v2.0 → v3.3.1)
+├── references/                                  22 execution-grade rulebooks (self-contained, zero external deps)
 │   ├── checklist.md                             62-item pre-delivery checklist
 │   ├── gates.md                                 P0 blockers 25 / P1 fixes 16 / P2 optimizations 7
 │   ├── diagnose.md                              D01–D50 symptom codes + stuck-job triage tree
@@ -96,7 +96,7 @@ forest-laoli-h3/
 │   ├── pipeline.md / examples.md                End-to-end segmentation · full good/bad examples
 ├── scripts/
 │   ├── h3_lint.py                               H1–H42 QC (single / multi-segment / manifest JSON)
-│   └── tests/                                   29 fixtures + run_tests.py + check_docs.py
+│   └── tests/                                   41 fixtures + run_tests.py + check_docs.py
 ├── README.md / README.en.md
 └── LICENSE
 ```
@@ -133,7 +133,7 @@ python scripts/h3_lint.py manifest.json --json
 **After changing rules, run the baseline:**
 
 ```bash
-python scripts/tests/run_tests.py     # 29 cases: positives green, negatives hit the exact gate
+python scripts/tests/run_tests.py     # 41 cases: positives green, negatives hit the exact gate
 python scripts/tests/check_docs.py    # missing QC codes / item-count drift / dead links
 ```
 

@@ -10,9 +10,9 @@
 > 📐 画幅推荐 **9:16 竖屏**；**16:9 横屏实测同样可用**，全片一个画幅，禁 `auto`
 
 ![Version](https://img.shields.io/badge/版本-v3.3.1-6a5acd)
-![Rulebooks](https://img.shields.io/badge/规则库-20%20份-00b4d8)
-![QC](https://img.shields.io/badge/机检-H1~H41-ff6b6b)
-![Tests](https://img.shields.io/badge/用例-29%2F29%20零放水-2ec4b6)
+![Rulebooks](https://img.shields.io/badge/规则库-22%20份-00b4d8)
+![QC](https://img.shields.io/badge/机检-H1~H42-ff6b6b)
+![Tests](https://img.shields.io/badge/用例-41%2F41%20零放水-2ec4b6)
 ![Model](https://img.shields.io/badge/模型-MiniMax%20H3-9d4edd)
 ![Aspect](https://img.shields.io/badge/画幅-9%3A16%20推荐%20%7C%2016%3A9%20可用-ff9f43)
 ![Platform](https://img.shields.io/badge/平台-通用%20%7C%20不绑定渲染端-00b4d8)
@@ -69,15 +69,15 @@ G0 锁 → ① 剧本 → ② 资产 → ③ 分镜 → ④ H3 编译 → ⑤ �
 - **五遍词根清洗**：否定根 / 元描述 / 镜头术语 / 情绪结论 / 声音硬根，逐层剥除后正文只剩可见事实；
 - **H1–H42 机检**：`h3_lint.py` 支持单段、多段合稿自动切分、交付清单数组、BOM 容错、`9：16`/`16x9` 归一化，跨段图槽一致性（H34）与槽位越界（H36）；
 - **交付即剥壳**：正文去 Markdown 外壳出 `.txt` + 图槽表 + 清单 JSON，平台无关，灌官方 API / 自建 H3-Base / ComfyUI / 任意客户端都行；
-- **29 个零放水用例 + 文档自检**：`run_tests.py` 跑基线，`check_docs.py` 防版本串、条目数漂移与跨文件死链。
+- **41 个零放水用例 + 文档自检**：`run_tests.py` 跑基线，`check_docs.py` 防版本串、条目数漂移与跨文件死链。
 
 ## 📂 文件架构
 
 ```
 forest-laoli-h3/
 ├── SKILL.md                                     总控：定位边界 · 六阶段 · 六项锁 · 铁律 · 机检索引
-├── CHANGELOG.md                                 版本变更记录（v2.0 → v2.1.0）
-├── references/                                  20 份执行级规则库（全量自包含 · 零外部依赖）
+├── CHANGELOG.md                                 版本变更记录（v2.0 → v3.3.1）
+├── references/                                  22 份执行级规则库（全量自包含 · 零外部依赖）
 │   ├── checklist.md                             62 项出稿前必查清单
 │   ├── gates.md                                 P0 阻断 25 条 / P1 修复 16 条 / P2 优化 7 条
 │   ├── diagnose.md                              50 条症状 D01–D50 + 卡死四维排查树
@@ -96,7 +96,7 @@ forest-laoli-h3/
 │   ├── pipeline.md / examples.md                全流程拆段 · 完整正反例
 ├── scripts/
 │   ├── h3_lint.py                               H1–H42 机检（单段 / 多段 / 清单 JSON）
-│   └── tests/                                   37 个用例 + run_tests.py 基线 + check_docs.py 文档自检
+│   └── tests/                                   41 个用例 + run_tests.py 基线 + check_docs.py 文档自检
 ├── README.md / README.en.md
 └── LICENSE
 ```
@@ -133,7 +133,7 @@ python scripts/h3_lint.py 清单.json --json
 **改完规则先跑基线：**
 
 ```bash
-python scripts/tests/run_tests.py     # 37 个用例，正例全绿、反例精准命中
+python scripts/tests/run_tests.py     # 41 个用例，正例全绿、反例精准命中
 python scripts/tests/check_docs.py    # 机检码缺号 / 条目数漂移 / 死链
 ```
 
