@@ -20,7 +20,7 @@ retention_analysis
 
 detailed_description
 
-The bare bulb overhead throws one hard pool of yellow light down the wall, the rest of the hall falling into cold shadow, thin dust hanging in that cone, and a blurred edge of the iron chain sits in the near foreground. The entrance hall holds one closed dark green steel door facing the viewer, one iron chain hanging from the latch at the middle of the door, one low wooden shoe cabinet at the left of the door, one grey meter box on the right wall and one bare warm bulb overhead; these five pieces stay in place for every shot.
+Clean uncaptioned raw cinema footage, text-free visual frame, no subtitles, no on-screen text, no watermarks; The bare bulb overhead throws one hard pool of yellow light down the wall, the rest of the hall falling into cold shadow, thin dust hanging in that cone, and a blurred edge of the iron chain sits in the near foreground. The entrance hall holds one closed dark green steel door facing the viewer, one iron chain hanging from the latch at the middle of the door, one low wooden shoe cabinet at the left of the door, one grey meter box on the right wall and one bare warm bulb overhead; these five pieces stay in place for every shot.
 
 [Shot 1] A medium shot of <Subject 2> inside <Subject 3>, eye level, the camera holds still; he stands beside the low wooden shoe cabinet with his right hand lifted toward the closed steel door, <Subject 1> stands still below the grey meter box with both hands in his pockets, the iron chain staying unchanged; and the old man with a high reedy quick voice (S1) says at a quick clipped pace: <d>[Chinese] 这楼老，夜里有人敲门，别答应。</d>
 
@@ -57,7 +57,7 @@ retention_analysis
 
 detailed_description
 
-The bare bulb overhead throws one hard pool of yellow light down the wall, the rest of the hall falling into cold shadow, thin dust hanging in that cone, and a blurred edge of the iron chain sits in the near foreground. The entrance hall holds one closed dark green steel door facing the viewer, one iron chain hanging from the latch at the middle of the door, one low wooden shoe cabinet at the left of the door, one grey meter box on the right wall and one bare warm bulb overhead; these five pieces stay in place for every shot.
+Clean uncaptioned raw cinema footage, text-free visual frame, no subtitles, no on-screen text, no watermarks; The bare bulb overhead throws one hard pool of yellow light down the wall, the rest of the hall falling into cold shadow, thin dust hanging in that cone, and a blurred edge of the iron chain sits in the near foreground. The entrance hall holds one closed dark green steel door facing the viewer, one iron chain hanging from the latch at the middle of the door, one low wooden shoe cabinet at the left of the door, one grey meter box on the right wall and one bare warm bulb overhead; these five pieces stay in place for every shot.
 
 [Shot 1] A medium shot of <Subject 1> inside <Subject 3>, 45-degree side angle, the camera holds still; he stops one step short of the closed steel door with his head tilted toward the peephole, the steel door vibrating three times on its hinges and the iron chain clinking once, the closed door staying shut; and the woman outside with a light whispery slow voice (S1) says in an off-screen voiceover: <d>[Chinese] 楼上的，水管漏了，开下门。</d> while her lips remain completely closed.
 
@@ -94,7 +94,7 @@ retention_analysis
 
 detailed_description
 
-The bare bulb overhead throws one hard pool of yellow light down the wall, the rest of the hall falling into cold shadow, thin dust hanging in that cone, and a blurred edge of the iron chain sits in the near foreground. The entrance hall holds one closed dark green steel door facing the viewer, one iron chain hanging from the latch at the middle of the door, one low wooden shoe cabinet at the left of the door, one grey meter box on the right wall and one bare warm bulb overhead; these five pieces stay in place for every shot.
+Clean uncaptioned raw cinema footage, text-free visual frame, no subtitles, no on-screen text, no watermarks; The bare bulb overhead throws one hard pool of yellow light down the wall, the rest of the hall falling into cold shadow, thin dust hanging in that cone, and a blurred edge of the iron chain sits in the near foreground. The entrance hall holds one closed dark green steel door facing the viewer, one iron chain hanging from the latch at the middle of the door, one low wooden shoe cabinet at the left of the door, one grey meter box on the right wall and one bare warm bulb overhead; these five pieces stay in place for every shot.
 
 [Shot 1] A medium shot of <Subject 1> inside <Subject 3>, 45-degree side angle, the camera holds still; he bends from the waist with his left hand braced on the low wooden shoe cabinet, his eyes fixed on the dry concrete floor before the closed steel door, the closed door staying shut; and the young man with a low quiet slow voice (S1) says at a slow even pace: <d>[Chinese] 楼道里没水，你从头到尾都在骗我。</d>
 
@@ -134,7 +134,7 @@ retention_analysis
 
 detailed_description
 
-The bare bulb overhead throws one hard pool of yellow light down the wall, the rest of the hall falling into cold shadow, thin dust hanging in that cone, and a blurred edge of the iron chain sits in the near foreground. The entrance hall holds one low wooden shoe cabinet at the left wall, one grey meter box on the right wall and one bare warm bulb overhead staying in place throughout; the single dark green steel door at the centre starts closed and latched.
+Clean uncaptioned raw cinema footage, text-free visual frame, no subtitles, no on-screen text, no watermarks; The bare bulb overhead throws one hard pool of yellow light down the wall, the rest of the hall falling into cold shadow, thin dust hanging in that cone, and a blurred edge of the iron chain sits in the near foreground. The entrance hall holds one low wooden shoe cabinet at the left wall, one grey meter box on the right wall and one bare warm bulb overhead staying in place throughout; the single dark green steel door at the centre starts closed and latched.
 
 [Shot 1] A medium shot of <Subject 1> inside <Subject 3>, 45-degree side angle, the camera holds still; he stands before the closed steel door with the white photograph held in his left hand, his right hand pulling a phone out of his pocket, the closed steel door staying shut; and the young man with a low quiet slow voice (S1) says at a slow even pace: <d>[Chinese] 我没答应，也没开门。</d>
 

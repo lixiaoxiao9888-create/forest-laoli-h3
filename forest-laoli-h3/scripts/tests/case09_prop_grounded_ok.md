@@ -17,7 +17,7 @@ reference generation — She eats hotpot alone in a frozen living room and speak
 
 # detailed_description
 
-The whole segment stays inside <Subject 6>; one woman only. The frosted window behind the table spills flat white light across the rug, fine frost dust hanging in it, and a blurred bowl edge sits in the near foreground at the lower left.
+Clean uncaptioned raw cinema footage, text-free visual frame, no subtitles, no on-screen text, no watermarks; The whole segment stays inside <Subject 6>; one woman only. The frosted window behind the table spills flat white light across the rug, fine frost dust hanging in it, and a blurred bowl edge sits in the near foreground at the lower left.
 
 [Shot 1] Medium shot, eye level, static; <Subject 1> sits on the rug before the low table, a gas stove standing on the table, a steel pot of broth seated on the stove, beef slices and scallion knots drifting on the broth, her hand lifting beef out of the pot, the stove and the pot staying in place, everything holding still; the young woman with a low cold voice (S1) says at a slow pace: <d>[Chinese] 这锅底我一个人熬了半宿。</d>
 

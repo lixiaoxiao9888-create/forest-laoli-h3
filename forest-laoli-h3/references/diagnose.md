@@ -8,7 +8,7 @@
 ## 〇、四步执行序列
 
 1. **分流**：先看是**「任务卡死/失败（见 §十 四维排查树）」**还是**「成片画面/声音穿帮（见 §一~§八 D01–D50 码）」**。
-2. **归因**：查下表拿到具体 D 码（以及对应的机检码 H1–H36），禁止笼统归咎于"模型随机"。
+2. **归因**：查下表拿到具体 D 码（以及对应的机检码 H1–H42），禁止笼统归咎于"模型随机"。
 3. **出 V2**：只改病灶镜行的那一句（或修正 `清单.json` 图槽），其余锁定项原样保留，给出「改前 / 改后」逐行对照。
 4. **复验**：重跑 `python scripts/h3_lint.py`（`FAIL 0 / WARN 0`）；横屏项目加 `--aspect 16:9`。
 
@@ -26,9 +26,9 @@
 | **D06** | 人物身上多出配饰（头上一顶、手里一顶） | 摘下配饰未做替换声明 | 写替换声明：`she holds the cap in her hand, her hair pressed flat` |
 | **D07** | 人物比例不对（头大身小、手过长） | 特写里塞了全身动作 | 特写只留局部；全身动作改中景以上 |
 | **D08** | 半身镜被裁掉脚，或全身镜只剩半个头 | 景别与取景半径不匹配 | 中景补 `cut at the waist`；全景补 `full figure with the floor visible` |
-| **D45** | **人走出门时变成半透明鬼影融化消失**（《门后》段01 末镜） | 写了穿过门洞/开口的消除式动作 `he steps out through the dark green steel door`（H29） | **人绝不穿过门框线**：改为出门前停住扶门 `he turns back with his hand on the steel door`，或只拍门自己关上 `the steel door swings shut` |
-| **D46** | **画面一左一右莫名出现两个一模一样的主角夹着配角**（《门后》段01 Shot 4 两个林昭） | **① 段内依托物跳变（H32）**：Shot 1 林昭在右侧电表箱下、老周在左侧鞋柜旁，Shot 4 没写走位却写林昭 `stands beside the shoe cabinet`（跳到左边），H3 保留右边旧林昭又在左边画新林昭；**② 双人同镜加 `watches him go` 旁观动态（H30）** | ① **段内无走位时依托物必须锁死不变**（林昭全程写 `below the grey meter box on the right`）；② 第二人只写纯静止 `stands still with both hands in his pockets`，删 `watches him go` |
-| **D47** | **屋里只有主角一人，主角却背对镜头自己举手敲自己家的门**（《门后》段02 Shot 1） | 把门外不可见的声源动作 `three knocks landing on the far side` 写进了画面正文（H31a），H3 把动词 `knocks` 绑给了画面内唯一的 `<Subject 1>` | **画外声源动作严禁进画面正文**：正文改写门内可见受迫物理反馈 `the closed steel door vibrates three times in its frame, the iron chain clinking once`，敲门声只放 `overall_soundscape` |
+| **D45** | **人走出门时变成半透明鬼影融化消失**（历史真机样本段01 末镜） | 写了穿过门洞/开口的消除式动作 `he steps out through the closed door`（H29） | **人绝不穿过门框线**：改为出门前停住扶门 `he turns back with his hand on the steel door`，或只拍门自己关上 `the steel door swings shut` |
+| **D46** | **画面一左一右莫名出现两个一模一样的主角夹着配角**（历史真机样本段01 Shot 4 两个同角分身） | **① 段内依托物跳变（H32）**：Shot 1 角色A在右侧固定物B下、角色B在左侧固定物A旁，Shot 4 没写走位却写角色A `stands beside the left fixture`（跳到左边），H3 保留右边旧位分身又在左边画新位分身；**② 双人同镜加 `watches him go` 旁观动态（H30）** | ① **段内无走位时依托物必须锁死不变**（角色A全程写 `below the right fixture on the right`）；② 第二人只写纯静止 `stands still with both hands in his pockets`，删 `watches him go` |
+| **D47** | **屋里只有主角一人，主角却背对镜头自己举手敲自己家的门**（历史真机样本段02 Shot 1） | 把门外不可见的声源动作 `three knocks landing on the far side` 写进了画面正文（H31a），H3 把动词 `knocks` 绑给了画面内唯一的 `<Subject 1>` | **画外声源动作严禁进画面正文**：正文改写门内可见受迫物理反馈 `the closed steel door vibrates three times in its frame, the iron chain clinking once`，敲门声只放 `overall_soundscape` |
 
 ---
 
@@ -42,7 +42,7 @@
 | **D12** | 空间不通：门在东边，人从西边进来 | 场景没定坐标系 | 段首锚点钉死三个方位词 |
 | **D13** | 背景与人物不搭 | 场景参考图没引用或图槽错位 | 核对 `<Subject N>` 对应的 `Picture N` 图槽 |
 | **D14** | 景深乱：背景跟人一样清楚或全糊 | 写了 `depth of field` 元词 | 改写可见事实：`the background falls into soft shadow` |
-| **D48** | **① 前一镜末尾门把手提前自己动/提前开门（段01 Shot 3）；② 未开门段切反打时背景门大敞四开（段03 Shot 3）；③ 开门时单扇门分裂成“左关右开两扇门”（段04 Shot 4）** | ① 后镜写了出门，前镜未锁死闭合；② 未开门段见到 `gap/doorway` 词根自动把门画开；③ 开门段在段首把门写死 `stay in place for every shot` 且 `retention` 标了 `fully_preserved`，模型既保闭合门又画开门（H31b） | ① **未开门段与开门前镜头**：锚点和每镜维持句必写 `the closed dark green steel door stays shut and latched`；② **开门段**：场景 `<Subject>` 在 `retention_analysis` 改标 `partially_preserved`（注明门由关变开），段首锚点句只锁墙面与固定家具，不把门死锁在 `stay in place for every shot` |
+| **D48** | **① 前一镜末尾门把手提前自己动/提前开门（段01 Shot 3）；② 未开门段切反打时背景门大敞四开（段03 Shot 3）；③ 开门时单扇门分裂成“左关右开两扇门”（段04 Shot 4）** | ① 后镜写了出门，前镜未锁死闭合；② 未开门段见到 `gap/doorway` 词根自动把门画开；③ 开门段在段首把门写死 `stay in place for every shot` 且 `retention` 标了 `fully_preserved`，模型既保闭合门又画开门（H31b） | ① **未开门段与开门前镜头**：锚点和每镜维持句必写 `the closed closed door stays shut and latched`；② **开门段**：场景 `<Subject>` 在 `retention_analysis` 改标 `partially_preserved`（注明门由关变开），段首锚点句只锁墙面与固定家具，不把门死锁在 `stay in place for every shot` |
 
 ---
 
@@ -54,7 +54,7 @@
 | **D16** | 动作重复：门锁了两次、杯子碎了两次 | 跨镜重演达成过程 | 上镜已完成的动作，下镜只写结果态 |
 | **D17** | 动作变成慢动作 / 像幻灯片 | 写了 `slow motion` / `升格` | 删升格词，改写具体动作过程 |
 | **D18** | 动作方向反了（说推门结果拉门） | 动词方向歧义 | 用结果描述：`the door swings inward toward the viewer` |
-| **D49** | **生成卡在 76% 死循环，或成片出现 1.5s–2s 画面完全静止冻帧**（《门后》段03 Shot 1 & Shot 2） | 写了**「全蹲/跪趴低姿态（`crouches on his heels`）+ 低机位」**或**「薄物穿过极窄门缝的动态过程（`slides through the gap`）」**，触发 H3 物理扩散收敛死锁（H33） | ① 全蹲改弯腰/半屈膝：`he bends from the waist with one hand braced on the shoe cabinet`；② 窄缝穿物删掉穿过过程，直接写**已进入门内的地面静置结果态**：`a white square photograph lies flat on the concrete floor just inside the closed steel door` |
+| **D49** | **生成卡在 76% 死循环，或成片出现 1.5s–2s 画面完全静止冻帧**（历史真机样本段03 Shot 1 & Shot 2） | 写了**「全蹲/跪趴低姿态（`crouches on his heels`）+ 低机位」**或**「薄物穿过极窄门缝的动态过程（`slides through the gap`）」**，触发 H3 物理扩散收敛死锁（H33） | ① 全蹲改弯腰/半屈膝：`he bends from the waist with one hand braced on the left fixture`；② 窄缝穿物删掉穿过过程，直接写**已进入门内的地面静置结果态**：`a white square photograph lies flat on the concrete floor just inside the closed steel door` |
 
 ---
 
@@ -76,7 +76,7 @@
 | # | 症状 | 根因 | V2 处方 |
 |---|---|---|---|
 | **D25** | 玉佩/银饰自己发光 | 写了光效词（`glows / reflects / 受光`） | 只写材质本色 |
-| **D26** | 画面出现乱码字幕 / 水印 | 写了"无字幕"否定词根 | 删否定句 |
+| **D26** | 画面出现乱码字幕 / 硬烧中文字幕 / 水印 | ① 9:16 中文 `<d>` 强触发短剧字幕先验且**未写防字幕底片声明**（H41）；② 误在 `[Shot N]` 镜内写了否定词根或非招牌双引号 | 在 `[Shot 1]` 前的开场风格句加标准白名单句：`Clean uncaptioned raw cinema footage, text-free visual frame, no subtitles, no on-screen text, no watermarks;`（绝不放镜内，且非招牌禁双引号） |
 | **D27** | 画面出现分屏 / 画框 | 写了 `frame / border` | 删 `frame`（改 `the picture`） |
 | **D28** | 画面出现莫名线条 | 写了 `line / axis / composition` | 全删（H13） |
 | **D29** | 画质塑料感 / 证件照脸 | 3D 基底正面平视脸特写 | 改 45° 侧角或微俯/微仰 |
@@ -112,7 +112,7 @@
 
 ### 维度 1：是不是贴错素材 / 省图导致图槽错位？（占"秒卡/出妖片"的 40%）
 
-- **典型事故 A（省图错位）**：全片定了 `Picture 1 = 男主`、`Picture 2 = 老周`、`Picture 3 = 门厅`。到了第 2 段老周没出场，有人为了"省额度"在清单 `images` 里只传了 `[男主.png, 门厅.png]` 两张图。结果 `门厅.png` 顶替成了 `Picture 2`，而正文引用的 `Picture 3` 指向了**不存在的第 3 槽**！多模态对齐器直接挂起卡死，或把门厅贴到人脸上。
+- **典型事故 A（省图错位）**：全片定了 `Picture 1 = 男主`、`Picture 2 = 角色B`、`Picture 3 = 门厅`。到了第 2 段角色B没出场，有人为了"省额度"在清单 `images` 里只传了 `[男主.png, 门厅.png]` 两张图。结果 `门厅.png` 顶替成了 `Picture 2`，而正文引用的 `Picture 3` 指向了**不存在的第 3 槽**！多模态对齐器直接挂起卡死，或把门厅贴到人脸上。
 - **典型事故 B（人景贴反 / 0 字节坏图）**：`subject_definitions` 写 `<Subject 1> is the young man in Picture 1`，但 `images[0]` 传成了场景图，或者图片未下完是 0 字节。
 - **怎么查（不用脚本也查得出）**：
   1. 数一遍正文里最大的 `Picture M`，和 `images.length` 对比，**M > 长度 = 必错**；
@@ -135,7 +135,7 @@
 ### 维度 3：是不是画面动作写进了物理死锁区？（段03 三次卡 76% 的真凶）
 
 - 如果重启重投后**同一段仍然卡在 76% 或跑出来有 1.6s+ 冻帧**，真凶一定在**画面动作词**，不在台词！
-- 《门后》段03 三次卡死 76% + 成片两处冻帧的逐帧归因：
+- 历史真机样本段03 三次卡死 76% + 成片两处冻帧的逐帧归因：
   - Shot 1 `crouches on his heels`（全蹲折叠双腿 + 低角度机位） → 成片 `00:01.6–03.3` 冻帧 1.7s；
   - Shot 2 `slides through the gap`（照片从极窄门缝滑入的动态过程） → 成片 `00:05.8–07.4` 冻帧 1.6s。
 - **解决（机检 H33 拦截）**：把全蹲改为弯腰 `bends from the waist`，把窄缝穿物过程改为**地面已静置的结果态** `lies flat on the concrete floor inside the closed door`；不确定时先投一版 **480P 探针**验稿，不冻帧再投 720P。
@@ -146,3 +146,22 @@
 - **判定**：稿子过了维度 1/3，且**同一份稿在别的时间/别的账号能跑通** → 就是渲染端排队问题，不是稿子问题。
 - **处置**：让你的渲染端分批投（先投 2–3 段验一版），或等通道空出来。**不要为此改稿**。
 - 顺便：画幅/时长/参考图张数这些**载荷字段**如果和渲染端的能力不匹配（比如渲染端不支持 16:9 却传了 16:9），也会表现为失败——这类先查渲染端支持的档位，再查稿子。
+
+
+---
+
+## 十一、v3.0 新增：H3-Lite 低成本验片 + 局部精修编辑闭环（Replace / Relight / Revoice）
+
+### 11.1 双阶段省钱出片工作流
+1. **验片阶段（`H3-Lite` 480p/768p）**：先用低成本档位跑完 4 段，验证站位、口型、景别切换与空间锚点是否穿帮；跑通后再切 **H3 2K** 精出成片。
+2. **长镜/连贯摊牌段（`H3-Highspeed` 最长 30s）**：遇到 16–25 秒一气呵成的长摊牌或强情绪连戏，可在 G0 锁 B 显式切换 `h3-highspeed` 档位（`h3_lint.py --model h3-highspeed --duration 25`）。
+
+### 11.2 废片分流决策：局部二修 vs 整段重抽
+MiniMax H3 原生支持指令级视频与音频局部编辑，不要一出错就整段重抽：
+
+| 故障类型（D 码方向） | 优先策略 | 操作指令方向 |
+|---|---|---|
+| 道具细节瑕疵、衣领/配饰小错、局部背景杂物 | **局部替换（Replace / Remove）** | 锁定原片为参考视频，仅替换/移除单个物件，保留人物表演与运镜 |
+| 画面平光、色温偏冷/偏暖、缺氛围层次（H35） | **局部补光（Relight）** | 保留人物与构图，仅重打主光方向与空气粒子 |
+| 口型基本对齐但音色偏飘、情绪语气不够狠（H26） | **局部重配音（Revoice）** | 挂载角色音色参考 `Audio N`，仅重配对应台词轨 |
+| 穿门融化（H29）、左右分身（H32）、双扇门分裂（H31）、越轴 | **必须改稿重抽** | 属空间/物理拓扑崩坏，局部编辑救不回来；改病灶句 → 重跑 `h3_lint.py` → 重抽 |

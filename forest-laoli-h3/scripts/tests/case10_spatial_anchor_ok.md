@@ -20,7 +20,7 @@ retention_analysis
 
 detailed_description
 
-Cold monumental realism: ice-blue light falls from the frosted window behind the table, frost haze hanging in the beam, hard long shadows, a blurred stool edge in the near foreground. Space anchor: the low wooden table stands at the center of the pale wool rug, the frosted fire door on the left wall, the frosted window behind the table, the nine-grid monitor wall on the right; the older woman sits on the stool at the left end of the table, the young woman stands behind the table.
+Clean uncaptioned raw cinema footage, text-free visual frame, no subtitles, no on-screen text, no watermarks; Cold monumental realism: ice-blue light falls from the frosted window behind the table, frost haze hanging in the beam, hard long shadows, a blurred stool edge in the near foreground. Space anchor: the low wooden table stands at the center of the pale wool rug, the frosted fire door on the left wall, the frosted window behind the table, the nine-grid monitor wall on the right; the older woman sits on the stool at the left end of the table, the young woman stands behind the table.
 
 [Shot 1] The camera holds a medium shot of <Subject 6> from the door side, eye level, static; <Subject 3> sits on the stool at the left end of the table with both hands on her knees, <Subject 1> stands behind the table with one hand flat on the open ledger, the two stools and the table staying unchanged; and the young woman with a low cold breathy voice (S1) says at a flat pace: <d>[Chinese] 账本在这儿，一笔一笔念。</d>
 

@@ -126,6 +126,36 @@ def main():
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     check(f"帮助里写的是 H1~H{top}", f"H1~H{top}" in (p.stdout or ""))
 
+    print("\n[7] 多宿主跨平台硬化体检（Claude Code / Cursor / Codex / Antigravity / OpenClaw）")
+    bom_files, crlf_py, host_paths = [], [], []
+    HOST_PATH_RE = re.compile(r"(?:C:\\Users\\|/Users/[^/\s]+/|/home/[^/\s]+/|\.claude/projects/)")
+    for f in ROOT.rglob("*"):
+        if not f.is_file() or f.name.startswith("case25_bom"):
+            continue
+        if f.suffix in (".py", ".md"):
+            raw_b = f.read_bytes()
+            if raw_b.startswith(b"\xef\xbb\xbf"):
+                bom_files.append(f.name)
+            if f.suffix == ".py" and b"\r\n" in raw_b:
+                crlf_py.append(f.name)
+            txt = raw_b.decode("utf-8", errors="replace")
+            if f.name != "check_docs.py" and HOST_PATH_RE.search(txt):
+                host_paths.append(f.name)
+    check("全仓 .py/.md 零 BOM（测试正例 case25 除外）", not bom_files, bom_files)
+    check("全仓 .py 零 CRLF 换行", not crlf_py, crlf_py)
+    check("全仓零硬编码宿主绝对路径", not host_paths, host_paths)
+
+    print("\n[8] 纯骨架无私货防偏向体检")
+    bias_re = re.compile(r"《门后》|《凶宅试睡员》|《暖阁》|《穿成总裁的替身妻》|第三把钥匙|林昭|老周|沈砚|周凛|数到六层|我住五楼|dark green steel door|shoe cabinet|meter box", re.I)
+    bias_hits = {}
+    for doc in [ROOT / "SKILL.md"] + sorted((ROOT / "references").glob("*.md")):
+        s = read(doc)
+        found = sorted(set(bias_re.findall(s)))
+        if found:
+            bias_hits[doc.name] = found
+    check("SKILL.md 与 references/*.md 零剧名/人名/样片私货", not bias_hits, bias_hits)
+    check("包内无 examples/ 样片目录残留", not (ROOT / "examples").exists())
+
     print("\n" + "=" * 66)
     if problems:
         print(f"文档自检：{len(problems)} 项不一致")

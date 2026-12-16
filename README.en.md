@@ -2,16 +2,16 @@
 
 # 🎬 Manju Laoli · H3 Short-Drama Director
 
-## **v2.1.1** · forest-laoli-h3
+## **v3.3.1** · forest-laoli-h3
 
 > 🎥 An industrial directing system for **MiniMax H3 (Hailuo 3.0)** short dramas
 > Script → asset reference sheets → H3 storyboard → three-field / six-section prompt payload → machine QC → delivery package, in one chain
 > 🧩 **Platform-agnostic**: no renderer, production host, or queue API is bound. You get plain-text payloads + a handoff package.
 > 📐 **9:16 vertical** recommended; **16:9 landscape works too** — one aspect ratio per film, never `auto`
 
-![Version](https://img.shields.io/badge/version-v2.1.1-6a5acd)
+![Version](https://img.shields.io/badge/version-v3.3.1-6a5acd)
 ![Rulebooks](https://img.shields.io/badge/rulebooks-20-00b4d8)
-![QC](https://img.shields.io/badge/QC-H1~H36-ff6b6b)
+![QC](https://img.shields.io/badge/QC-H1~H41-ff6b6b)
 ![Tests](https://img.shields.io/badge/tests-29%2F29%20strict-2ec4b6)
 ![Model](https://img.shields.io/badge/model-MiniMax%20H3-9d4edd)
 ![Aspect](https://img.shields.io/badge/aspect-9%3A16%20recommended%20%7C%2016%3A9%20supported-ff9f43)
@@ -67,7 +67,7 @@ It doesn't aim to "sound good" — it aims to **run**. H3 is extremely word-root
 - **Six gated stages**: G0 locks → script → assets → storyboard → H3 compile → clean & QC → deliver, each with a deliverable and a gate;
 - **Two-checkpoint routing**: `H3-Base-FL2VA` (zero / one / two images → three fields) · `H3-Base-Ref2VA` (multimodal reference → six sections), field order fixed;
 - **Five-pass word-root cleaning**: negation roots, meta-description, camera jargon, emotion conclusions, hard sound roots — peeled layer by layer until only visible facts remain;
-- **H1–H36 machine QC**: `h3_lint.py` handles single segments, multi-segment compilations, delivery manifests, BOM tolerance, `9：16` / `16x9` normalization, cross-segment picture-slot consistency (H34), and slot overflow (H36);
+- **H1–H42 machine QC**: `h3_lint.py` handles single segments, multi-segment compilations, delivery manifests, BOM tolerance, `9：16` / `16x9` normalization, cross-segment picture-slot consistency (H34), and slot overflow (H36);
 - **Delivery is de-shelled**: markdown shells stripped into `.txt` + picture-slot table + manifest JSON — renderer-agnostic, drop it into the official API, a local H3-Base, ComfyUI, or any client;
 - **29 strict test cases + doc self-check**: `run_tests.py` guards behavior, `check_docs.py` guards version drift, item counts, and dead cross-references.
 
@@ -91,11 +91,11 @@ forest-laoli-h3/
 │   ├── acting-facs.md / acting-recipes.md / acting-listen.md   Four-zone muscles · 30 recipes · five-step listening chain
 │   ├── h3-lexicon-cleanup.md                    Word-root blacklist · nine rewrite formulas · five cleaning passes
 │   ├── h3-format.md                             Official three-field / six-section spec
-│   ├── h3-constraints-qc.md                     H1–H36 hard-constraint matrix
+│   ├── h3-constraints-qc.md                     H1–H42 hard-constraint matrix
 │   ├── script-layer.md / asset-layer.md         "Living dialogue" patterns · three-view + fixed 9 slots
 │   ├── pipeline.md / examples.md                End-to-end segmentation · full good/bad examples
 ├── scripts/
-│   ├── h3_lint.py                               H1–H36 QC (single / multi-segment / manifest JSON)
+│   ├── h3_lint.py                               H1–H42 QC (single / multi-segment / manifest JSON)
 │   └── tests/                                   29 fixtures + run_tests.py + check_docs.py
 ├── README.md / README.en.md
 └── LICENSE
@@ -162,7 +162,7 @@ python scripts/tests/check_docs.py    # missing QC codes / item-count drift / de
 - **Three fields**: `integrated_multimodal_description` / `overall_soundscape` / `non_diegetic_music`
 - **Six sections**: `subject_definitions` / `summary` / `retention_analysis` / `detailed_description` / `overall_soundscape` / `non_diegetic_music`
 
-## ✅ Machine QC H1–H36
+## ✅ Machine QC H1–H42
 
 | Group | Coverage | Level |
 |---|---|---|
@@ -194,7 +194,7 @@ python scripts/tests/check_docs.py    # missing QC codes / item-count drift / de
 
 ## 🙏 Credits
 
-Rule foundations reference MiniMax H3's official prompting guidance (`base-en` / `ref-en`) and the MiniMax-H3 open-source repository's field spec. Fight-choreography and storyboarding methodology is distilled from the "漫剧老李" Short-Drama Director Suite V7.4.26. The real-machine findings (《门后》segments 01–04, H29–H33) and the v2.0 platform-agnostic rework are original to this package.
+Rule foundations reference MiniMax H3's official prompting guidance (`base-en` / `ref-en`) and the MiniMax-H3 open-source repository's field spec. Fight-choreography and storyboarding methodology is distilled from the "漫剧老李" Short-Drama Director Suite V7.4.26. The real-machine findings (历史真机样本segments 01–04, H29–H33) and the v2.0 platform-agnostic rework are original to this package.
 
 ## 📄 License
 

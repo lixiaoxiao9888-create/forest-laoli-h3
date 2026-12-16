@@ -2,16 +2,16 @@
 
 # 🎬 漫剧老李 · H3 短剧全流程导演
 
-## **v2.1.1** · forest-laoli-h3
+## **v3.3.1** · forest-laoli-h3
 
 > 🎥 面向 **MiniMax H3（海螺 3.0）** 的短剧工业化导演中枢
 > 剧本 → 资产参考图 → H3 分镜 → 三字段 / 六段式投喂稿 → 机检 → 交付包，一条链走完
 > 🧩 **通用型**：不绑定渲染平台、生产机与队列接口，只交**平台无关的纯文本载荷 + 投喂包**
 > 📐 画幅推荐 **9:16 竖屏**；**16:9 横屏实测同样可用**，全片一个画幅，禁 `auto`
 
-![Version](https://img.shields.io/badge/版本-v2.1.1-6a5acd)
+![Version](https://img.shields.io/badge/版本-v3.3.1-6a5acd)
 ![Rulebooks](https://img.shields.io/badge/规则库-20%20份-00b4d8)
-![QC](https://img.shields.io/badge/机检-H1~H36-ff6b6b)
+![QC](https://img.shields.io/badge/机检-H1~H41-ff6b6b)
 ![Tests](https://img.shields.io/badge/用例-29%2F29%20零放水-2ec4b6)
 ![Model](https://img.shields.io/badge/模型-MiniMax%20H3-9d4edd)
 ![Aspect](https://img.shields.io/badge/画幅-9%3A16%20推荐%20%7C%2016%3A9%20可用-ff9f43)
@@ -56,7 +56,7 @@ G0 锁 → ① 剧本 → ② 资产 → ③ 分镜 → ④ H3 编译 → ⑤ �
 | **画面有物件、有动作，就是没有空气** | 参考图只锁"长什么样"，锁不住"被什么光照着" | **三层分工**：外形锁图、空间锁位、氛围写到死；段首氛围六件套 + H35 |
 | **段与段接不上、人物越跑越不像** | H3 每段零记忆 | 全片固定 **9 图槽**（每段全挂不省图）+ 段首空间锚点卡复述 + 镜末正向维持句 + 末镜 1 秒定格；省图会整体错位（H36） |
 | **门自己提前开了 / 单扇门分裂成双扇门** | 跨镜结果词抢跑、段首把动态门死锁成 `fully_preserved` | 门窗状态锁：未开门段全程 `stays shut`；段末有门状态变化 → 场景标 `partially_preserved`（H31） |
-| **一个人变成两个（左右两个林昭）** | 段内依托物跳变 + 同框第三人带旁观动词触发图层复制 | 同框人数硬锁（一镜最多两人）+ 段内依托物唯一锁（H30/H32） |
+| **一个人变成两个（左右两个同角分身）** | 段内依托物跳变 + 同框第三人带旁观动词触发图层复制 | 同框人数硬锁（一镜最多两人）+ 段内依托物唯一锁（H30/H32） |
 | **门内人背对镜头敲自己家的门** | 画外敲门动词被 H3 绑定给画面唯一人物 | 画外声源动作隔离：门外动作只进 `overall_soundscape`，正文只写门内可见受迫结果（H31） |
 | **人物穿门时半透明融化蒸发** | 人穿过门洞/窗洞触发 alpha 消融 | 禁穿门动作，改"停在门内扶门"或只拍门自己关上（H29） |
 | **卡在 76%、成片冻帧** | 全蹲低姿态 + 窄缝穿物动态过程触发物理推理死锁 | 高危物理死锁禁区：半蹲/弯腰 + 结果态静置（H33） |
@@ -67,7 +67,7 @@ G0 锁 → ① 剧本 → ② 资产 → ③ 分镜 → ④ H3 编译 → ⑤ �
 - **六阶段门控**：G0 锁 → 剧本 → 资产 → 分镜 → H3 编译 → 清洗机检 → 交付，每阶段有交付物与放行门；
 - **双 checkpoint 路由**：`H3-Base-FL2VA`（零/一/两图 → 三字段）· `H3-Base-Ref2VA`（多模态参考 → 六段式），字段顺序固定；
 - **五遍词根清洗**：否定根 / 元描述 / 镜头术语 / 情绪结论 / 声音硬根，逐层剥除后正文只剩可见事实；
-- **H1–H36 机检**：`h3_lint.py` 支持单段、多段合稿自动切分、交付清单数组、BOM 容错、`9：16`/`16x9` 归一化，跨段图槽一致性（H34）与槽位越界（H36）；
+- **H1–H42 机检**：`h3_lint.py` 支持单段、多段合稿自动切分、交付清单数组、BOM 容错、`9：16`/`16x9` 归一化，跨段图槽一致性（H34）与槽位越界（H36）；
 - **交付即剥壳**：正文去 Markdown 外壳出 `.txt` + 图槽表 + 清单 JSON，平台无关，灌官方 API / 自建 H3-Base / ComfyUI / 任意客户端都行；
 - **29 个零放水用例 + 文档自检**：`run_tests.py` 跑基线，`check_docs.py` 防版本串、条目数漂移与跨文件死链。
 
@@ -91,12 +91,12 @@ forest-laoli-h3/
 │   ├── acting-facs.md / acting-recipes.md / acting-listen.md   四区肌肉 · 30 种情绪配方 · 听戏五步
 │   ├── h3-lexicon-cleanup.md                    词根黑名单 · 九条改写公式 · 五遍清洗流程
 │   ├── h3-format.md                             三字段 / 六段式官方规格
-│   ├── h3-constraints-qc.md                     H1–H36 硬约束对照
+│   ├── h3-constraints-qc.md                     H1–H42 硬约束对照
 │   ├── script-layer.md / asset-layer.md         带刺活人话四式 · 三视图与 9 图固定槽
 │   ├── pipeline.md / examples.md                全流程拆段 · 完整正反例
 ├── scripts/
-│   ├── h3_lint.py                               H1–H36 机检（单段 / 多段 / 清单 JSON）
-│   └── tests/                                   29 个用例 + run_tests.py 基线 + check_docs.py 文档自检
+│   ├── h3_lint.py                               H1–H42 机检（单段 / 多段 / 清单 JSON）
+│   └── tests/                                   37 个用例 + run_tests.py 基线 + check_docs.py 文档自检
 ├── README.md / README.en.md
 └── LICENSE
 ```
@@ -133,7 +133,7 @@ python scripts/h3_lint.py 清单.json --json
 **改完规则先跑基线：**
 
 ```bash
-python scripts/tests/run_tests.py     # 29 个用例，正例全绿、反例精准命中
+python scripts/tests/run_tests.py     # 37 个用例，正例全绿、反例精准命中
 python scripts/tests/check_docs.py    # 机检码缺号 / 条目数漂移 / 死链
 ```
 
@@ -162,7 +162,7 @@ python scripts/tests/check_docs.py    # 机检码缺号 / 条目数漂移 / 死�
 - **三字段**：`integrated_multimodal_description` / `overall_soundscape` / `non_diegetic_music`
 - **六段式**：`subject_definitions` / `summary` / `retention_analysis` / `detailed_description` / `overall_soundscape` / `non_diegetic_music`
 
-## ✅ 机检 H1–H36
+## ✅ 机检 H1–H42
 
 | 组 | 覆盖 | 级别 |
 |---|---|---|
@@ -194,7 +194,7 @@ python scripts/tests/check_docs.py    # 机检码缺号 / 条目数漂移 / 死�
 
 ## 🙏 致谢
 
-规则底座参考 MiniMax H3 官方提示指南（`base-en` / `ref-en`）与 MiniMax-H3 开源仓库的字段规范；打戏与分镜方法论吸收自「漫剧老李」Short-Drama Director Suite V7.4.26。真机实证部分（《门后》段 01–04、H29–H33）与 v2.0 通用化改造为本包原创。
+规则底座参考 MiniMax H3 官方提示指南（`base-en` / `ref-en`）与 MiniMax-H3 开源仓库的字段规范；打戏与分镜方法论吸收自「漫剧老李」Short-Drama Director Suite V7.4.26。真机实证部分（历史真机样本段 01–04、H29–H33）与 v2.0 通用化改造为本包原创。
 
 ## 📄 License
 

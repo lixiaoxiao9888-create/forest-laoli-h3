@@ -69,7 +69,7 @@
 
 ---
 
-## E · 空间、门窗与防分身组（11 项 · 2026-10-21《门后》4 段真机升级）
+## E · 空间、门窗与防分身组（11 项 · 2026-10-21历史真机样本4 段真机升级）
 
 | # | 一句话自检 | 规则源 | 机检 |
 |---|---|---|---|
@@ -80,7 +80,7 @@
 | **E35** | 锚点里的每项家具/装饰都是**单数**吗？无 `wall of` / `rows of` / `dozens of` 复数扩建词？ | `spatial-anchor-and-hold.md §六` | `H28` |
 | **E36** | **一段只有一块空间**吗？特写镜带了 1–2 个资产可识别特征吗？中景补了 `cut at the waist` 吗？ | `spatial-anchor-and-hold.md §六` | — |
 | **E37** | **没有写人物穿过门洞/窗洞/开口**（`steps out through the door` → 会导致人物半透明融化）？ | `spatial-anchor-and-hold.md §7.1` | `H29` |
-| **E38** | **段内无走位时，同一角色的依托物与左右位置从 Shot 1 到末镜完全一致吗？**（严禁 Shot 1 在右侧电表箱、Shot 4 无走位写到左侧鞋柜旁，否则必出左右双分身！） | `spatial-anchor-and-hold.md §7.2` | `H32` |
+| **E38** | **段内无走位时，同一角色的依托物与左右位置从 Shot 1 到末镜完全一致吗？**（严禁 Shot 1 在右侧固定物B、Shot 4 无走位写到左侧固定物A旁，否则必出左右双分身！） | `spatial-anchor-and-hold.md §7.2` | `H32` |
 | **E39** | **门外敲门（`knocks`）等画外动作没有写进画面正文吗？**（写进正文会导致门内主角自己转身敲门！画面只写门震动/铁链响，敲门声进 `overall_soundscape`） | `spatial-anchor-and-hold.md §7.3` | `H31` |
 | **E40** | **未开门段全程锁死 `closed/shut`、开门段标了 `partially_preserved` 且未把门死锁在 `stay in place for every shot` 吗？**（防背景门提前自开与“双扇门”分裂） | `spatial-anchor-and-hold.md §7.4` | `H31` |
 | **E41** | **避开了「全蹲 `crouches on his heels` + 低角度」和「窄缝穿物过程 `slides through the gap`」吗？**（防卡 76% 与成片冻帧） | `spatial-anchor-and-hold.md §7.5` | `H33` |
@@ -130,6 +130,6 @@
 |---|---|---|---|
 | **I58** | **道具首现写了支撑吗？**（`seated on the stove` / `in her right hand`） | `SKILL.md` 铁律 14 | `H22` |
 | **I59** | **末镜有定格句吗？**（`the movement stops and the picture holds still for the last second`） | `gates.md` P0-18 | `H27` |
-| I60 | 跑了 `python scripts/h3_lint.py`？`FAIL` 清零、`WARN` 逐条说明或已修？ | `gates.md §四` | `H1–H36` |
+| I60 | 跑了 `python scripts/h3_lint.py`？`FAIL` 清零、`WARN` 逐条说明或已修？ | `gates.md §四` | `H1–H42` |
 | I61 | 剥壳干净了吗（无 `**`、无围栏、UTF-8 无 BOM）？图槽表与 `images` 数组顺序一致、无越界、人景未贴反？ | `delivery.md §一~三` | `H36` 越界 / `H34` 跨段类型 |
 | **I62** | **跨段连续性对过账吗？**（上一段末镜的服装/道具/门窗开闭/位置，下一段首镜是否一致） | `gates.md` P1-12 | `H34` |
