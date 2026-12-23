@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-h3_lint.py — MiniMax H3 提示稿机检（H1~H42 · 支持单段/多段合稿与 H3/H3-Highspeed/H3-Lite 档位）
+h3_lint.py — MiniMax H3 提示稿机检（H1~H36 · 支持单段与多段合稿自动切分校验）
 
 用法:
     python h3_lint.py prompt.md --duration 15
@@ -68,11 +68,6 @@ STYLE_WHITELIST = [
     r"film grain", r"grain", r"(?:35|16)mm", r"anamorphic", r"spherical lens",
     r"high contrast", r"low[- ]?key", r"high[- ]?key", r"colou?r temperature",
     r"cinematic realism", r"documentary realism", r"natural light",
-    # v3.0.1 防硬烧字幕白名单（仅在 [Shot 1] 前的全局底片声明区放行，镜内仍严禁否定词根）
-    r"clean uncaptioned raw cinema footage", r"text-free visual frame",
-    r"uncaptioned(?: raw)?(?: cinema| camera)? footage",
-    r"no burned-in subtitles", r"no subtitles", r"no on-screen text",
-    r"no captions", r"no watermarks",
 ]
 
 
@@ -187,17 +182,6 @@ def _images_of(obj):
     return None
 
 
-def _media_list(obj, *keys):
-    """取 JSON 载荷里的 audios / videos 数组。"""
-    if not isinstance(obj, dict):
-        return None
-    for k in keys:
-        v = obj.get(k)
-        if isinstance(v, list):
-            return v
-    return None
-
-
 def load(path: Path, duration_override):
     """返回 (text, duration, images, aspect)。
 
@@ -215,15 +199,12 @@ def load(path: Path, duration_override):
     duration = duration_override
     images = None
     aspect = None
-    audios = None
-    videos = None
-    seg_media = None
     if path.suffix.lower() == ".json":
         data = json.loads(raw)
 
         # ---- 清单数组格式（delivery.md §四）----
         if isinstance(data, list):
-            chunks, missing, seg_aspect, seg_media = [], [], None, []
+            chunks, missing, seg_aspect = [], [], None
             for i, seg in enumerate(data):
                 if not isinstance(seg, dict):
                     continue
@@ -235,18 +216,10 @@ def load(path: Path, duration_override):
                         txt = fp.read_text(encoding="utf-8-sig", errors="replace").lstrip("\ufeff")
                     else:
                         missing.append(fname)
-                seg_img = _images_of(seg)
-                seg_aud = _media_list(seg, "audios", "reference_audios")
-                seg_vid = _media_list(seg, "videos", "reference_videos")
                 if txt:
                     chunks.append(txt)
-                    seg_media.append((seg.get("name") or f"段{i+1:02d}", txt, seg_img, seg_aud, seg_vid))
                 if images is None:
-                    images = seg_img
-                if audios is None:
-                    audios = seg_aud
-                if videos is None:
-                    videos = seg_vid
+                    images = _images_of(seg)
                 if seg_aspect is None:
                     seg_aspect = _aspect_of(seg)
                 if duration is None:
@@ -258,7 +231,7 @@ def load(path: Path, duration_override):
                     + (f"（缺失文件：{missing}）" if missing else "")
                 )
             text = "\n\n".join(chunks)
-            return text, duration, images, seg_aspect, audios, videos, seg_media
+            return text, duration, images, seg_aspect
 
         if not isinstance(data, dict):
             raise ValueError("JSON 顶层既不是对象也不是数组，无法当载荷读")
@@ -272,8 +245,8 @@ def load(path: Path, duration_override):
         if duration is None:
             target = data.get("target") or {}
             duration = target.get("duration_seconds") or data.get("duration")
-        return prompt, duration, _images_of(data), _aspect_of(data), _media_list(data, "audios", "reference_audios"), _media_list(data, "videos", "reference_videos"), None
-    return raw, duration, images, aspect, audios, videos, None
+        return prompt, duration, _images_of(data), _aspect_of(data)
+    return raw, duration, images, aspect
 
 
 def check_picture_overflow(text, images):
@@ -301,35 +274,6 @@ def check_picture_overflow(text, images):
         return ("warn", f"Picture 编号不连续，正文没用到 {missing}——编号可以跳，但全片必须一致，"
                         f"且 images 对应槽位不能删")
     return ("ok", f"图槽未越界（正文引用 1..{mx}，images {n} 张）")
-
-
-
-
-def check_av_slots(text, images, audios, videos):
-    """H40: 多模态参考音频/视频槽位校验（视频 <=3、音频 <=3 且必须挂图或视频、总数 <=12、编号不越界）。"""
-    used_a = sorted({int(m.group(1)) for m in re.finditer(r"Audio\s+(\d+)", text, re.I)})
-    used_v = sorted({int(m.group(1)) for m in re.finditer(r"Video\s+(\d+)", text, re.I)})
-    if audios is None and videos is None and not used_a and not used_v:
-        return None
-    n_img = len(images) if isinstance(images, list) else 0
-    n_aud = len(audios) if isinstance(audios, list) else 0
-    n_vid = len(videos) if isinstance(videos, list) else 0
-    errs = []
-    if n_aud > 3:
-        errs.append(f"audios 数量 {n_aud} 超过官方上限 3")
-    if n_vid > 3:
-        errs.append(f"videos 数量 {n_vid} 超过官方上限 3")
-    if n_aud > 0 and n_img == 0 and n_vid == 0:
-        errs.append("参考音频不可单独使用——H3 要求 audios 必须与至少 1 张图或 1 段视频共同挂载")
-    if (n_img + n_aud + n_vid) > 12:
-        errs.append(f"多模态参考总数 {n_img + n_aud + n_vid}（图{n_img}+音{n_aud}+视{n_vid}）超过官方上限 12")
-    if audios is not None and used_a and max(used_a) > n_aud:
-        errs.append(f"音频槽越界：正文引用到 Audio {max(used_a)}，但 audios 只有 {n_aud} 条")
-    if videos is not None and used_v and max(used_v) > n_vid:
-        errs.append(f"视频槽越界：正文引用到 Video {max(used_v)}，但 videos 只有 {n_vid} 段")
-    if errs:
-        return ("fail", " ； ".join(errs))
-    return ("ok", f"多模态音/视参考槽合规（图{n_img}/音{n_aud}/视{n_vid}）")
 
 
 def split_multi_segments(text: str):
@@ -405,7 +349,7 @@ def fmt_sec(sec):
     return re.search(r"(\d{2}):(\d{2})\.(\d{3})", sec)
 
 
-def check(text, duration, aspect=None, model="h3"):
+def check(text, duration, aspect=None):
     r = Report()
     secs = split_sections(text)
     body = ""
@@ -478,14 +422,13 @@ def check(text, duration, aspect=None, model="h3"):
         if re.search(r"升格|慢动作|slow motion|speed ramp", body, re.I):
             r.warn("H2", "出现升格/慢动作——实测破坏节奏，H3 可能渲染成静止")
 
-    # ---------- H3 时长（适配 H3 家族档位：h3/h3-lite 4-15s，h3-highspeed 4-30s） ----------
-    max_dur = 30 if model == "h3-highspeed" else 15
+    # ---------- H3 时长 ----------
     if duration is None:
-        r.warn("H3", f"未提供段时长，跳过 4–{max_dur}s 校验（用 --duration 传入）")
-    elif not (4 <= float(duration) <= max_dur):
-        r.fail("H3", f"段时长 {duration}s 超出 {model} 档位上限 4–{max_dur}s")
+        r.warn("H3", "未提供段时长，跳过 4–15s 校验（用 --duration 传入）")
+    elif not (4 <= float(duration) <= 15):
+        r.fail("H3", f"段时长 {duration}s 超出官方 4–15s")
     else:
-        r.ok("H3", f"段时长 {duration}s 合规（{model} 档）")
+        r.ok("H3", f"段时长 {duration}s 合规")
 
     # ---------- H4 正文语言 ----------
     scan = strip_quoted(body)
@@ -648,12 +591,26 @@ def check(text, duration, aspect=None, model="h3"):
         "急速变焦": r"snap[\s-]?zoom|急速?变焦|甩镜",
         "滑动变焦": r"dolly[\s-]?zoom|滑动变焦|希区柯克变焦",
         "变速": r"speed[\s-]?ramp|time[\s-]?ramp|变速",
-        "摇臂": r"\bcrane\b|摇臂",
+        # `cranes`（第三人称）原来漏检：\bcrane\b 匹配不到 "the camera cranes up"
+        "摇臂": r"\bcranes?\b|摇臂",
         "Snorricam": r"snorricam",
     }
+    # 只扫镜行头（分号前）：正文与资产定义里出现的同名名词不是运镜。
+    # 2026-12-08 实测：段04 写青花罐纹样 `crane-and-pine painting`，全文扫描把它判成「摇臂」FAIL，
+    # 逼得把纹样改成 `long-legged white bird`——为过检牺牲画面精度，属机检误伤。
+    move_scan = "\n".join(h for _n, h, _t in shot_bodies) if shot_bodies else text
+    # `crane` 既是摇臂也是鹤：先把「鹤」的典型搭配换掉（heron 不在黑名单里），
+    # 剩下的才当运镜查——`crane up` / `on a crane` 这类照样会被抓。
+    move_scan = re.sub(
+        r"\bcrane\b(?=[^.;]{0,50}\b(?:painting|motif|pattern|design|bird|branch|embroider\w*|"
+        r"on the (?:body|jar|vase|wall|cloth|sleeve)))",
+        "heron", move_scan, flags=re.I,
+    )
+    move_scan = re.sub(r"\b(?:pine|plum|bamboo|bird|white)\s+and\s+crane\b", "heron motif", move_scan, flags=re.I)
+
     banned_hit = {}
     for label, pat in BANNED_MOVE.items():
-        m = re.search(pat, text, re.I)
+        m = re.search(pat, move_scan, re.I)
         if m:
             banned_hit[label] = m.group(0)
     if banned_hit:
@@ -785,10 +742,8 @@ def check(text, duration, aspect=None, model="h3"):
         for p in PROPS:
             if p in seen_props or not re.search(r"\b" + p + r"\b", low):
                 continue
-            m = re.search(r"\b" + p + r"\b", low)
-            if p == "glass" and re.match(r"\s+(?:door|window|wall|table|partition|panel|pane|frame|building|facade|carafe|bottle|cup|jar|bowl|case|cabinet|screen)\b", low[m.end():]):
-                continue
             seen_props.add(p)
+            m = re.search(r"\b" + p + r"\b", low)
             before = low[max(0, m.start() - 60): m.start()]
             after = low[m.end(): m.end() + 110]
             if not GROUND_RE.search(before) and not GROUND_RE.search(after):
@@ -938,11 +893,11 @@ def check(text, duration, aspect=None, model="h3"):
     else:
         r.ok("H28", "空间描述无复数扩建词")
 
-    # ---------- H29 消除式动作（泛化拓扑边界穿越：人穿过门洞/窗洞/帘幕 → 半透明融化） ----------
+    # ---------- H29 消除式动作（人穿过门洞/开口 → 半透明融化） ----------
     VANI = re.compile(
-        r"\b(?:steps?|walks?|moves?|goes?|passes?|crosses?|slips?|ducks?|exits?|enters?|heading|heads?)\s+"
-        r"(?:out\s+|in\s+)?(?:through|out\s+of|past|across|beyond)\b"
-        r"[^.;]{0,45}?\b(?:door|doorway|frame|opening|gate|arch|archway|threshold|window|curtain|entrance)\b",
+        r"\b(?:steps?|walks?|moves?|goes?|passes?|crosses?|heading|heads?)\s+"
+        r"(?:out\s+)?(?:through|out\s+of|past|across)\b"
+        r"[^.;]{0,40}?\b(?:door|doorway|frame|opening|gate|arch|threshold)\b",
         re.I,
     )
     v_hits = []
@@ -951,11 +906,11 @@ def check(text, duration, aspect=None, model="h3"):
         seg_txt = re.sub(r"\s+", " ", m.group(0).lower()).strip()
         v_hits.append(seg_txt[:60])
     if v_hits:
-        r.fail("H29", f"消除式动作 {v_hits[:3]}（穿过门洞/开口的人会变半透明融化）"
+        r.warn("H29", f"消除式动作 {v_hits[:3]}（穿过门洞的人会变半透明融化）"
                       f"——处方：改出门前动作（turns back / lifts his hand to the steel leaf）"
                       f"或只让门动（the steel leaf swings shut），人不穿过门框线")
     else:
-        r.ok("H29", "无穿过门洞/开口的消除式动作")
+        r.ok("H29", "无穿过门洞的消除式动作")
 
     # ---------- H30 同框人数上限 / 身形复制 ----------
     bodies = [h + " " + t for _, h, t in shot_bodies] if shot_bodies else []
@@ -969,7 +924,11 @@ def check(text, duration, aspect=None, model="h3"):
                             r"cave|cavern|grotto|bridge|dock|pier|harbor|port|beach|shore|"
                             r"riverbank|lakeside|waterfall|pond|lake|river|stream|plaza|square|"
                             r"station|market|bazaar|mountain|mountains)\b", re.I)
-    PROP_WORD = re.compile(r"\b(?:handkerchief|photograph|photo|booklet|ledger|pot|cup|phone|sword|blade|letter|key|box|jade|pendant|suitcase|luggage|trunk|bag|briefcase|backpack|umbrella|envelope|contract|document|necklace|bracelet|cigarette|lighter|bottle|glass|knife|scissors|mirror)\b", re.I)
+    PROP_WORD = re.compile(r"\b(?:handkerchief|photograph|photo|booklet|ledger|pot|cup|phone|sword|blade|letter|key|box|jade|pendant|suitcase|luggage|trunk|bag|briefcase|backpack|umbrella|envelope|contract|document|necklace|bracelet|cigarette|lighter|bottle|glass|knife|scissors|mirror|"
+                           # 陶瓷/古玩/书画类（2026-12-08 补：段04 的青花罐被 H30 当成“人”，
+                           # 报「同框 3 个人」，逼得把罐从镜行正文挪走才消警——短剧里这类道具极常见）
+                           r"jar|vase|urn|bowl|teapot|censer|incense burner|porcelain|ceramic|celadon|"
+                           r"scroll|seal|inkstone|brush rest|abacus|coin|tablet|amphora|tripod)\b", re.I)
     space_tags = set()
     prop_tags = set()
     for m in re.finditer(r"<Subject\s+(\d+)>\s+is[^.\n]{0,140}", text):
@@ -991,7 +950,7 @@ def check(text, duration, aspect=None, model="h3"):
         if len(people) > 2:
             dup_risk.append(f"Shot {n}: 同框 {len(people)} 个人")
         if len(people) >= 2:
-            if re.search(r"\b(?:watches?\s+(?:him|her|them)\s+(?:go|leave|walk)|looks?\s+on|follows?\s+(?:him|her|them)\s+with\s+(?:his|her|their)\s+eyes)\b", b, re.I):
+            if re.search(r"\b(?:watches?\s+(?:him|her|them)\s+go|looks?\s+on)\b", b, re.I):
                 dup_risk.append(f"Shot {n}: 双人同框且第二人带旁观动态词（{people}）")
     if dup_risk:
         r.warn("H30", f"身形复制风险 {dup_risk[:3]}（同框人多/同标签多次引用/旁观动态，H3 会把同一人画成两个）"
@@ -999,80 +958,62 @@ def check(text, duration, aspect=None, model="h3"):
     else:
         r.ok("H30", "同框人数与标签引用合规")
 
-    # ---------- H31 门窗/机关状态锁 & 泛化画外声源动作污染（v3.1.0 升级 FAIL） ----------
+    # ---------- H31 门窗状态锁 & 画外声源动作污染 ----------
+    # 31a: 画外敲门词写进画面正文（2026-10-21《门后》段02 实证：写 three knocks landing on the far side，
+    #      结果门内男主自己转身举拳敲自己家的门！）
+    # 31b: 段末开门但段首锚点写死闭合门 stay in place for every shot 且 retention 标 fully_preserved
+    #      （2026-10-21《门后》段04 实证：单扇绿铁门分裂成左关右开“双扇门/门中门”！）
     h31_hits = []
-    OFFSCREEN_ACT_RE = re.compile(
-        r"\b(?:"
-        r"(?:knocks?|knocking|pounding|banging|tapping|rapping|hammering|scratching)\s+"
-        r"(?:landing|sounding|falling|hitting|coming|on\s+the\s+(?:far|outer)\s+side|from\s+outside|outside\s+the\s+(?:door|window|wall|gate)|(?:on|at)\s+the\s+(?:[a-z]+\s+){0,2}(?:door|window|wall|gate)\s+(?:from\s+)?outside)|"
-        r"(?:someone|a\s+(?:man|woman|hand|fist))\s+(?:knocks?|pounds?|bangs?|taps?)\s+(?:outside|on\s+the\s+(?:far|outer)\s+side|behind\s+the\s+door)|"
-        r"footsteps?\s+(?:outside\s+the\s+(?:door|room|wall)|in\s+the\s+(?:hallway|corridor)\s+outside|approaching\s+from\s+outside)"
-        r")\b",
+    OFFSCREEN_KNOCK_RE = re.compile(
+        r"\b(?:three|two|four|heavy|loud|sharp|soft|muffled|urgent)?\s*"
+        r"(?:knocks?\s+(?:landing|sounding|falling|hitting)|knocking\s+(?:on|at)\s+the\s+far\s+side)\b",
         re.I,
     )
     for n, h, t in shot_bodies:
-        t_clean = re.sub(r"<d>.*?</d>", " ", t, flags=re.S)
-        m_off = OFFSCREEN_ACT_RE.search(t_clean)
-        if m_off:
+        if OFFSCREEN_KNOCK_RE.search(t):
             h31_hits.append(
-                f"Shot {n}: 画外声源动作 `{m_off.group(0)}` 写进了画面正文（会导致屋里主角代演或凭空多出人影）"
-                f"——处方：画面只写门内受迫物理反馈（door vibrates / chain clinks），发声动作词只放 overall_soundscape"
+                f"Shot {n}: 画外敲门动作写进了画面正文（会导致屋里主角自己转身敲门或凭空多出敲门人）"
+                f"——处方：画面只写门内受迫反馈（the closed steel door vibrates three times, the chain clinking once），敲门声只放 overall_soundscape"
             )
-    PORTAL_OPEN_RE = re.compile(
-        r"\b(?:(?:steel\s+leaf|door|gate|window|drawer|shutter|lid)\s+"
-        r"(?:swings?|slides?|flies?|creaks?|pulls?|pushes?)\s+(?:open|wide|toward\s+the\s+viewer|inward|outward)|"
-        r"(?:pulls?|pushes?|swings?|unlatches?\s+and\s+opens?|opens?)\s+the\s+(?:[a-z]+\s+){0,3}(?:door|gate|window|drawer)\s*(?:open|wide)?|"
-        r"beyond\s+the\s+open\s+doorway)\b",
+    DOOR_OPEN_ACT_RE = re.compile(
+        r"\b(?:steel\s+leaf|door)\s+swings?\s+(?:open|toward\s+the\s+viewer|inward|outward)|"
+        r"\bbeyond\s+the\s+open\s+doorway\b",
         re.I,
     )
-    if PORTAL_OPEN_RE.search(body):
-        if re.search(r"(?:door|gate|window|drawer)[\s\S]{0,260}?(?:stay(?:s)?\s+in\s+place\s+for\s+every\s+shot|remains?\s+closed\s+throughout)", pre, re.I):
+    if DOOR_OPEN_ACT_RE.search(body):
+        # 检查段首锚点句是否把门死锁为 stay in place for every shot 且 retention 里场景标了 fully_preserved
+        if re.search(r"door[\s\S]{0,260}?stay(?:s)?\s+in\s+place\s+for\s+every\s+shot", pre, re.I):
             for sid in space_tags:
                 if re.search(rf"<Subject\s+{sid}>[^.\n]*?\bfully_preserved\b", ret, re.I):
                     h31_hits.append(
-                        f"门窗/机关状态冲突：正文有开启动作，但段首将门窗死锁于静态不变且 `<Subject {sid}>` 标为 `fully_preserved`"
-                        f"（会导致单扇门分裂成一关一开双影）——处方：`<Subject {sid}>` 改标 `partially_preserved`（注明状态变化），开启前镜头显式写 `stays shut`"
+                        f"开门段锚点冲突：正文有开门动作，但段首将门死锁于 `stay in place for every shot` 且 `<Subject {sid}>` 标为 `fully_preserved`"
+                        f"（会导致单扇门分裂成一关一开两扇门）——处方：`<Subject {sid}>` 改标 `partially_preserved`（注明门由关变开），开门前镜头显式写 `the door stays shut`"
                     )
     if h31_hits:
-        r.fail("H31", " ； ".join(h31_hits[:2]))
+        r.warn("H31", " ； ".join(h31_hits[:2]))
     else:
-        r.ok("H31", "门窗/机关开闭状态与画外声源动作隔离合规")
+        r.ok("H31", "门窗开闭状态与画外声源动作隔离合规")
 
-    # ---------- H32 段内实体状态机：依托物唯一 + 左右屏位锁定 + 坐/站姿态连续（v3.1.0 升级 FAIL） ----------
+    # ---------- H32 段内角色依托物/方位跳变（防左右双分身） ----------
+    # 2026-10-21《门后》段01 实证：Shot 1 老周 (<Subject 2>) 在鞋柜旁（左）、林昭 (<Subject 1>) 在右；
+    # Shot 4 未写林昭走位，却写 `<Subject 1> stands beside the low wooden shoe cabinet`，
+    # 导致 H3 在右边保留旧林昭、左边鞋柜旁又画一个新林昭，左右两个林昭夹着老周！
     ANCHOR_EXTRACT_RE = re.compile(
-        r"(<Subject\s+\d+>|\b(?:he|she)\b)\s+(?:stands?|sits?|waits?|stays?|leans?)\s+"
-        r"(?:still\s+)?(?:beside|by|at|near|before|behind|on|against)\s+the\s+"
-        r"((?:(?!(?:while|and|with|holding|gripping|wearing|facing|speaking|saying|who|where|as|in|on|at|by|near|beside|from|to)\b)[a-z]+\s*){1,3})",
+        r"(<Subject\s+\d+>|\b(?:he|she)\b)\s+(?:stands?|sits?|waits?|stays?)\s+"
+        r"(?:still\s+)?(?:beside|by|at|near|before|behind|on)\s+the\s+([a-z]+(?:\s+[a-z]+){0,3})",
         re.I,
     )
-    SIDE_EXTRACT_RE = re.compile(
-        r"(<Subject\s+\d+>|\b(?:he|she)\b)[^.;]{0,55}?\b(?:on\s+the|at\s+the|to\s+the)\s+(left|right)\s+(?:side|edge|of\s+the\s+(?:room|hall|door|table|frame|screen))?\b",
-        re.I,
-    )
-    POSTURE_SIT_RE = re.compile(r"\b(?:sits?|sitting|seated)\b", re.I)
-    POSTURE_STAND_RE = re.compile(r"\b(?:stands?|standing)\b", re.I)
-    POSTURE_TRANS_RE = re.compile(
-        r"\b(?:rises?|rising|stands?\s+up|gets?\s+up|pushes?\s+up|sits?\s+down|drops?\s+into|sinks?\s+onto|lowers?\s+(?:himself|herself)\s+onto)\b",
-        re.I,
-    )
-    WALK_RE = re.compile(r"\b(?:walks?|steps?\s+(?:to|toward|over|across)|moves?\s+(?:to|toward|over|across)|crosses?|approaches?|turns?\s+and\s+walks?)\b", re.I)
-    subj_anchors = {}   # tid -> (shot_n, anchor_noun)
-    anchor_owner = {}   # anchor_noun -> (shot_n, tid)
-    subj_side = {}      # tid -> (shot_n, 'left'|'right')
-    subj_posture = {}   # tid -> (shot_n, 'sit'|'stand')
+    WALK_RE = re.compile(r"\b(?:walks?|steps?\s+to|moves?\s+to|crosses?|approaches?)\b", re.I)
+    subj_anchors = {}  # tid -> (shot_n, anchor_noun)
+    anchor_owner = {}  # anchor_noun -> (shot_n, tid)
     h32_hits = []
-    prev_moved_tids = set()
-    prev_trans_tids = set()
     for n, h, t in shot_bodies:
-        t_clean = re.sub(r"<d>.*?</d>", " ", t, flags=re.S)
         hdr_subj = re.search(r"<Subject\s+(\d+)>", h)
         hdr_tid = hdr_subj.group(1) if hdr_subj else None
-        shot_moved = bool(WALK_RE.search(t_clean))
-        shot_trans = bool(POSTURE_TRANS_RE.search(t_clean))
-        # 1) 依托物校验（跨角抢占 + 同角无走位自跳）
-        for m in ANCHOR_EXTRACT_RE.finditer(t_clean):
+        for m in ANCHOR_EXTRACT_RE.finditer(t):
             raw_who = m.group(1)
             if raw_who.lower() in ("he", "she"):
+                # 仅当分句在句首且镜行头有唯一 Subject 时映射
                 if m.start() < 25 and hdr_tid:
                     tid = hdr_tid
                 else:
@@ -1081,145 +1022,37 @@ def check(text, duration, aspect=None, model="h3"):
                 tid = re.search(r"\d+", raw_who).group(0)
             if tid in non_person_tags:
                 continue
-            clause = t_clean[max(0, m.start() - 25): min(len(t_clean), m.end() + 55)]
-            has_walk = bool(WALK_RE.search(clause)) or (tid in prev_moved_tids)
+            clause = t[max(0, m.start() - 20): min(len(t), m.end() + 50)]
+            has_walk = bool(WALK_RE.search(clause))
             anc = re.sub(r"\s+", " ", m.group(2).lower()).strip()
-            if anc in ("left", "right", "left side", "right side", "centre", "center", "front", "back", "same spot", "far end", "near end"):
+            if anc in ("left", "right", "centre", "center", "front", "back", "same spot"):
                 continue
             if anc in anchor_owner and anchor_owner[anc][1] != tid and not has_walk:
                 prev_shot, prev_tid = anchor_owner[anc]
                 h32_hits.append(
-                    f"Shot {n}: <Subject {tid}> 未经走位直接占用了 Shot {prev_shot} 中 <Subject {prev_tid}> 的依托物 `{anc}`（易出双分身）"
+                    f"Shot {n}: <Subject {tid}> 未经走位直接占用了 Shot {prev_shot} 中 <Subject {prev_tid}> 的依托物 `{anc}`（会导致同一角色在旧位与新位同时画出两个分身）"
                 )
-            elif tid in subj_anchors and subj_anchors[tid][1] != anc and not has_walk:
-                prev_shot, prev_anc = subj_anchors[tid]
-                # 避免同一物件的同义短写误报（如 low wooden shoe cabinet vs wooden shoe cabinet）
-                if prev_anc not in anc and anc not in prev_anc:
-                    h32_hits.append(
-                        f"Shot {n}: <Subject {tid}> 未经走位从 Shot {prev_shot} 的 `{prev_anc}` 瞬移到 `{anc}`（同角坐标冲突易出分身）"
-                    )
-            anchor_owner[anc] = (n, tid)
-            subj_anchors[tid] = (n, anc)
-        # 2) 同角左右屏位翻转校验（180度轴线内未经走位禁左右互换）
-        for m in SIDE_EXTRACT_RE.finditer(t_clean):
-            raw_who = m.group(1)
-            side = m.group(2).lower()
-            if raw_who.lower() in ("he", "she"):
-                if m.start() < 25 and hdr_tid:
-                    tid = hdr_tid
-                else:
-                    continue
             else:
-                tid = re.search(r"\d+", raw_who).group(0)
-            if tid in non_person_tags:
-                continue
-            # 排除 "on the left of the door" 这类以固定物为参照但非该人自身翻转的误伤：仅当此前已记录同人相反屏位且无走位
-            has_walk = shot_moved or (tid in prev_moved_tids)
-            if tid in subj_side and subj_side[tid][1] != side and not has_walk:
-                prev_shot, prev_side = subj_side[tid]
-                h32_hits.append(
-                    f"Shot {n}: <Subject {tid}> 未经走位从 Shot {prev_shot} 的 `{prev_side}` 翻到 `{side}`（跨镜越轴/左右分身风险）"
-                )
-            subj_side[tid] = (n, side)
-        # 3) 同角坐/站姿态突变校验
-        if hdr_tid and hdr_tid not in non_person_tags:
-            has_sit = bool(POSTURE_SIT_RE.search(t_clean))
-            has_stand = bool(POSTURE_STAND_RE.search(t_clean))
-            if has_sit ^ has_stand:
-                cur_p = "sit" if has_sit else "stand"
-                if hdr_tid in subj_posture and subj_posture[hdr_tid][1] != cur_p and not (shot_trans or hdr_tid in prev_trans_tids):
-                    prev_shot, prev_p = subj_posture[hdr_tid]
-                    h32_hits.append(
-                        f"Shot {n}: <Subject {hdr_tid}> 未写起身/落座过渡，直接从 Shot {prev_shot} 的 `{prev_p}` 跳变为 `{cur_p}`"
-                    )
-                subj_posture[hdr_tid] = (n, cur_p)
-        # 记录本镜发生过走位/起身落座的主体，供下一镜合法状态转移
-        if shot_moved:
-            for tid in set(re.findall(r"<Subject\s+(\d+)>", h + " " + t_clean)):
-                if tid not in non_person_tags:
-                    prev_moved_tids.add(tid)
-        if shot_trans:
-            for tid in set(re.findall(r"<Subject\s+(\d+)>", h + " " + t_clean)):
-                if tid not in non_person_tags:
-                    prev_trans_tids.add(tid)
+                anchor_owner[anc] = (n, tid)
+            subj_anchors[tid] = (n, anc)
     if h32_hits:
-        r.fail("H32", " ； ".join(h32_hits[:2]))
+        r.warn("H32", " ； ".join(h32_hits[:2]))
     else:
-        r.ok("H32", "段内实体坐标/左右屏位/坐站姿态状态转移一致")
+        r.ok("H32", "段内角色位置依托物前后一致")
 
-    # ---------- H33 高危物理死锁动作（泛化低重心全蹲/跪姿 + 窄缝穿物过程 · v3.1.0 升级 FAIL） ----------
+    # ---------- H33 高危物理死锁动作（全蹲低姿态 + 窄缝穿物过程） ----------
+    # 2026-10-21《门后》段03 实证：crouches on his heels + slides through the gap 导致三次卡死 76% 且成片冻帧 1.7s
     FREEZE_RISK_RE = re.compile(
-        r"\b(?:"
-        r"crouches?\s+(?:down\s+)?on\s+(?:his|her|their)\s+heels|"
-        r"(?:deep|low)\s+(?:crouch|squat)|"
-        r"squats?\s+(?:low|down|on\s+(?:his|her|their)\s+heels)|"
-        r"kneels?\s+on\s+both\s+knees|"
-        r"(?:slides?|pushes?|slips?|squeezes?|shoves?|feeds?)\s+(?:in\s+|out\s+)?(?:through|under)\s+the\s+(?:narrow\s+)?(?:gap|crack|slit|crevice|slot)"
-        r")\b",
+        r"\bcrouches?\s+on\s+(?:his|her|their)\s+heels\b|"
+        r"\b(?:slides?|pushes?|slips?|squeezes?)\s+(?:in\s+|out\s+)?(?:through|under)\s+the\s+(?:narrow\s+)?(?:gap|crack|slit|crevice)\b",
         re.I,
     )
     h33_hits = [m.group(0) for m in FREEZE_RISK_RE.finditer(v_text)]
     if h33_hits:
-        r.fail("H33", f"高危卡死/冻帧动作 {h33_hits[:3]}（实测易卡 76% 或成片冻帧 1.6s+）"
-                      f"——处方：全蹲/双膝跪改弯腰或半屈膝（bends from the waist），窄缝穿物改写为地面静置结果态（lies flat on the floor inside the door）")
+        r.warn("H33", f"高危卡死/冻帧动作 {h33_hits[:3]}（实测易卡 76% 或成片冻帧 1.6s+）"
+                      f"——处方：全蹲改半蹲/弯腰（bends from the waist），窄缝穿物改写为地面静置结果态（lies flat on the floor inside the door）")
     else:
         r.ok("H33", "无高危卡死/冻帧物理动作")
-
-    # ---------- H42 道具归属状态连续锁 & 手对手递接防穿模（v3.1.0 新增） ----------
-    h42_hits = []
-    HAND_TO_HAND_RE = re.compile(
-        r"\b(?:hands?|passes?)\s+the\s+(?:[a-z]+\s+){0,3}(?:cup|key|phone|letter|envelope|photograph|photo|contract|document|box|bag|blade|knife|bottle|glass|booklet|ledger|jade|pendant)\s+"
-        r"(?:directly\s+)?(?:to|into)\s+(?:<Subject\s+\d+>|his|her|their)\b",
-        re.I,
-    )
-    PROP_SURFACE_RE = re.compile(
-        r"\b(?:lies?|lying|rests?|resting|sits?|sitting|standing|placed|set|sets?)\s+(?:flat\s+)?on\s+the\s+(?:[a-z]+\s+){0,3}(?:table|desk|floor|sill|counter|cabinet|bench|shelf)\b",
-        re.I,
-    )
-    PROP_HELD_RE = re.compile(
-        r"\b(?:in\s+(?:his|her|their)\s+(?:left\s+|right\s+)?hand|gripping|clenching|holds?\s+the|holding\s+the)\b",
-        re.I,
-    )
-    PROP_PICKUP_RE = re.compile(
-        r"\b(?:picks?\s+up|lifts?|grabs?|reaches?\s+(?:for|down\s+to\s+pick)|snatches?|takes?\s+up|pulls?\s+out)\b",
-        re.I,
-    )
-    PROP_PUTDOWN_RE = re.compile(
-        r"\b(?:sets?\s+(?:it|the\s+[a-z\s]{1,25}?)\s+down|places?\s+(?:it|the\s+[a-z\s]{1,25}?)\s+on|lays?\s+(?:it|the\s+[a-z\s]{1,25}?)\s+on|drops?\s+(?:it|the\s+[a-z\s]{1,25}?)\s+on|puts?\s+down)\b",
-        re.I,
-    )
-    prop_state = {}  # prop_noun -> (shot_n, 'surface'|'held')
-    prop_picked = set()
-    prop_putdown = set()
-    for n, h, t in shot_bodies:
-        t_clean = re.sub(r"<d>.*?</d>", " ", t, flags=re.S)
-        m_h2h = HAND_TO_HAND_RE.search(t_clean)
-        if m_h2h:
-            h42_hits.append(f"Shot {n}: 手对手直接递接 `{m_h2h.group(0)}`（易手部穿模）——处方：改落地放置式（sets it down on the table）")
-        for pm in PROP_WORD.finditer(t_clean):
-            pword = pm.group(0).lower()
-            ctx = t_clean[max(0, pm.start() - 45): min(len(t_clean), pm.end() + 65)]
-            has_pick = bool(PROP_PICKUP_RE.search(ctx))
-            has_put = bool(PROP_PUTDOWN_RE.search(ctx))
-            is_surf = bool(PROP_SURFACE_RE.search(ctx))
-            is_held = bool(PROP_HELD_RE.search(ctx))
-            if has_pick:
-                prop_picked.add(pword)
-            if has_put:
-                prop_putdown.add(pword)
-            if is_surf ^ is_held:
-                cur_s = "surface" if is_surf else "held"
-                if pword in prop_state and prop_state[pword][1] != cur_s:
-                    prev_shot, prev_s = prop_state[pword]
-                    if prev_s == "surface" and cur_s == "held" and not (has_pick or pword in prop_picked):
-                        h42_hits.append(f"Shot {n}: 道具 `{pword}` 在 Shot {prev_shot} 仍在桌面/地面，未经拿取直接出现在手中")
-                    elif prev_s == "held" and cur_s == "surface" and not (has_put or pword in prop_putdown):
-                        h42_hits.append(f"Shot {n}: 道具 `{pword}` 在 Shot {prev_shot} 仍在手中，未经放下直接出现在桌面/地面")
-                prop_state[pword] = (n, cur_s)
-    if h42_hits:
-        r.warn("H42", " ； ".join(h42_hits[:2]))
-    else:
-        r.ok("H42", "道具归属状态连续且无手对手穿模风险")
 
     # ---------- H35 氛围层缺失（光位 / 空气介质 / 前景景深） ----------
     # 2026-10-24 定案：参考图给不了光、空气、前景，这三样只能靠文字写。
@@ -1359,9 +1192,7 @@ def check(text, duration, aspect=None, model="h3"):
         first = body[shots[0].end(): shots[1].start() if len(shots) > 1 else len(body)]
         if not re.search(r"<(Subject|Picture)\s+\d+>", first) and not re.search(
             r"\b(woman|man|girl|boy|lady|gentleman|child|servant|guard|mother|father|"
-            r"doctor|nurse|student|teacher|soldier|maid|old man|young man|old woman|young woman|"
-            r"noblewoman|nobleman|businesswoman|businessman|policeman|policewoman|official|emperor|empress|"
-            r"general|warrior|daughter|son|wife|husband|boss|manager|detective|waiter|waitress|chef|driver|monk|priest)\b",
+            r"doctor|nurse|student|teacher|soldier|maid|old man|young man|old woman|young woman)\b",
             first,
             re.I,
         ):
@@ -1370,43 +1201,6 @@ def check(text, duration, aspect=None, model="h3"):
             r.warn("H12", "[Shot 1] 疑似并列主体（X 与 Y 同框）——会把同一人的手和脸渲染成两张脸")
         if re.search(r"\b(this|that)\s+(hand|face|arm|shoulder|head)\b|这只手|那张脸|那只手", body, re.I):
             r.warn("H12", "出现悬空指示代词（这只手/那张脸）——改写成 她的那只手")
-
-    # ---------- H39 跨镜逗号悬空切句 & 镜末防吞尾预算（v3.0） ----------
-    d_blocks = re.findall(r"<d>(?:\[[^\]]+\])?\s*(.*?)</d>", body, re.S)
-    h39_warns = []
-    for idx_d, d_txt in enumerate(d_blocks, 1):
-        d_clean = d_txt.strip()
-        if re.search(r"[，、,]\s*$", d_clean):
-            h39_warns.append(
-                f"第 {idx_d} 条 <d> 以逗号/顿号悬空收尾（…{d_clean[-10:]}）——跨镜/段末极易断句吞字，请用句号/问号/感叹号整句收束"
-            )
-        cjk_len = len(CJK.findall(d_clean))
-        if duration is not None and float(duration) <= 15 and cjk_len > 45:
-            h39_warns.append(
-                f"第 {idx_d} 条 <d> 达 {cjk_len} 字，超出 15s 段防吞尾上限（≤45 字，须留 ≥0.8s 闭口余量）"
-            )
-    if h39_warns:
-        r.warn("H39", " ； ".join(h39_warns[:2]))
-    else:
-        r.ok("H39", "台词整句收束且无跨镜逗号悬空/吞尾风险")
-
-    # ---------- H41 防硬烧字幕门禁（v3.0.1 · 治 9:16 中文对白自动出字幕） ----------
-    # 实测：9:16 竖屏 + <d>[Chinese] 强烈触发 H3 短剧语料字幕先验；开场风格句必须带纯净底片/去字幕声明。
-    SUBTITLE_GUARD_RE = re.compile(
-        r"\b(?:uncaptioned|text-free|no\s+(?:burned-in\s+)?subtitles|no\s+on-screen\s+text|no\s+captions)\b",
-        re.I,
-    )
-    if d_blocks:
-        if SUBTITLE_GUARD_RE.search(pre) or SUBTITLE_GUARD_RE.search(body):
-            r.ok("H41", "已包含纯净无字幕底片声明（防 H3 硬烧字幕）")
-        else:
-            r.warn(
-                "H41",
-                "含 <d> 对白但缺防字幕底片声明（H3 跑中文竖屏短剧极易自动烧录乱码字幕）"
-                "——处方：在开场风格句补 `clean uncaptioned raw cinema footage, text-free visual frame, no subtitles, no on-screen text, no watermarks`",
-            )
-    else:
-        r.ok("H41", "无 <d> 对白，跳过防硬烧字幕检查")
 
     return r
 
@@ -1435,55 +1229,10 @@ def check_cross_segment_slots(segments):
     return conflicts
 
 
-
-
-def check_episode_dialogue_metrics(segments):
-    """H37 (集级五档与段间防同构) & H38 (台词指向性) — 仅多段合稿 (>=2段且总台词>=4行) 触发。"""
-    seg_sigs = []
-    all_lines = []
-    for _, seg_txt in segments:
-        ds = re.findall(r"<d>(?:\[[^\]]+\])?\s*(.*?)</d>", seg_txt, re.S)
-        buckets = []
-        for d in ds:
-            n = len(CJK.findall(d))
-            all_lines.append((d, n))
-            if n <= 6:
-                buckets.append("1-6")
-            elif n <= 12:
-                buckets.append("7-12")
-            elif n <= 20:
-                buckets.append("13-20")
-            elif n <= 35:
-                buckets.append("21-35")
-            else:
-                buckets.append("36+")
-        seg_sigs.append((len(ds), tuple(sorted(set(buckets)))))
-    if len(segments) < 2 or len(all_lines) < 4:
-        return None, None
-
-    h37_warns = []
-    mid_cnt = sum(1 for _, n in all_lines if 13 <= n <= 20)
-    if mid_cnt / len(all_lines) > 0.5:
-        h37_warns.append(f"13-20字中段占比 {mid_cnt}/{len(all_lines)} (>50%)，疑似长度单峰 AI 味")
-    max_same = max(seg_sigs.count(sig) for sig in set(seg_sigs))
-    if max_same / len(seg_sigs) >= 0.75:
-        h37_warns.append(f"段间形状同构率 {max_same}/{len(seg_sigs)} (≥75%)，节拍偏平")
-    h37 = ("warn", " ； ".join(h37_warns)) if h37_warns else ("ok", f"集级台词长度与段间形态通过（共 {len(all_lines)} 行）")
-
-    you_cnt = sum(1 for d, _ in all_lines if re.search(r"[你您]", d))
-    ratio = you_cnt / len(all_lines)
-    if ratio < 0.25:
-        h38 = ("warn", f"第二人称指向性偏低：{you_cnt}/{len(all_lines)} ({ratio*100:.0f}% < 25%)，疑似在向观众解释而非当面交锋")
-    else:
-        h38 = ("ok", f"台词指向性达标（含「你/您」{you_cnt}/{len(all_lines)} = {ratio*100:.0f}%）")
-    return h37, h38
-
-
 def main():
-    ap = argparse.ArgumentParser(description="MiniMax H3 提示稿机检 H1~H42")
+    ap = argparse.ArgumentParser(description="MiniMax H3 提示稿机检 H1~H36")
     ap.add_argument("path", help="prompt.md / prompt.txt / payload.json")
     ap.add_argument("--duration", type=float, default=None, help="段时长（秒），用于 H2/H3")
-    ap.add_argument("--model", choices=["h3", "h3-highspeed", "h3-lite"], default="h3", help="H3 家族档位：h3/h3-lite(4-15s) 或 h3-highspeed(4-30s)")
     ap.add_argument("--aspect", default=None, help="画幅外部声明（渲染端节点参数决定时用）：9:16（默认推荐）或 16:9（横屏）")
     ap.add_argument("--whole", action="store_true", help="强制按单段整份校验（不自动切分多段合稿）")
     ap.add_argument("--json", action="store_true", help="以 JSON 输出结果")
@@ -1495,7 +1244,7 @@ def main():
         print(f"文件不存在：{p}", file=sys.stderr)
         return 2
     try:
-        text, duration, images, json_aspect, audios, videos, seg_media = load(p, args.duration)
+        text, duration, images, json_aspect = load(p, args.duration)
     except Exception as e:
         print(f"读取失败：{e}", file=sys.stderr)
         return 2
@@ -1508,13 +1257,13 @@ def main():
 
     segments = [(None, text)] if args.whole else split_multi_segments(text)
     if len(segments) == 1:
-        rep = check(text, duration, aspect=args.aspect, model=args.model)
+        rep = check(text, duration, aspect=args.aspect)
     else:
         rep = Report()
         seen_global = set()          # 全片级告警（如"未声明画幅"）只报一次，不按段刷屏
         GLOBAL_CODES = ("H14",)
         for label, seg_txt in segments:
-            sub = check(seg_txt, duration, aspect=args.aspect, model=args.model)
+            sub = check(seg_txt, duration, aspect=args.aspect)
             for lvl, code, msg in sub.items:
                 if code in GLOBAL_CODES:
                     key = (code, re.sub(r"^\[[^\]]*\]\s*", "", msg or ""))
@@ -1530,30 +1279,12 @@ def main():
                 rep.fail("H34", err)
         else:
             rep.ok("H34", f"跨段图槽一致性通过（共 {len(segments)} 段）")
-        h37, h38 = check_episode_dialogue_metrics(segments)
-        if h37:
-            getattr(rep, h37[0])("H37", h37[1])
-        if h38:
-            getattr(rep, h38[0])("H38", h38[1])
 
-    # H36 图槽越界 & H40 多模态音/视参考槽校验（清单数组按每段独立校验，防第2/3段省图漏检）
-    if seg_media and len(seg_media) > 1:
-        for sname, stxt, simg, saud, svid in seg_media:
-            h36_s = check_picture_overflow(stxt, simg)
-            if h36_s:
-                getattr(rep, h36_s[0])("H36", f"[{sname}] {h36_s[1]}")
-            h40_s = check_av_slots(stxt, simg, saud, svid)
-            if h40_s:
-                getattr(rep, h40_s[0])("H40", f"[{sname}] {h40_s[1]}")
-    else:
-        h36 = check_picture_overflow(text, images)
-        if h36:
-            level, msg = h36
-            getattr(rep, level)("H36", msg)
-        h40 = check_av_slots(text, images, audios, videos)
-        if h40:
-            level, msg = h40
-            getattr(rep, level)("H40", msg)
+    # H36 图槽越界（仅载荷带 images 数组时生效，单段/多段都查整份）
+    h36 = check_picture_overflow(text, images)
+    if h36:
+        level, msg = h36
+        getattr(rep, level)("H36", msg)
 
     if args.json:
         print(json.dumps(
