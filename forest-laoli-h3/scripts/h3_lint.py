@@ -72,7 +72,7 @@ STYLE_WHITELIST = [
     r"clean uncaptioned raw cinema footage", r"text-free visual frame",
     r"uncaptioned(?: raw)?(?: cinema| camera)? footage",
     r"no burned-in subtitles", r"no subtitles", r"no on-screen text",
-    r"no captions", r"no watermarks",
+    r"no captions", r"no watermarks?", r"no text overlays?",
 ]
 
 
